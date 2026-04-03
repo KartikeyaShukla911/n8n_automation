@@ -1,0 +1,680 @@
+{
+  "name": "Lead Capture and Qualification System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/lead-capture",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1856,
+        -416
+      ],
+      "id": "44fd57e7-af76-472d-9871-80f6abfe7b84",
+      "name": "Webhook",
+      "webhookId": "98177713-4bc3-4bfa-aba2-c68638b9a3b8"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const d = item.json.body; \n\n  if (!d.email || !d.phone) {\n    throw new Error(\"Missing required fields. Email and phone number are required.\");\n  }\n\n  d.token = \"LEAD-\" + Date.now();\n  d.status = \"NEW\";\n\n  return { json: d };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1632,
+        -424
+      ],
+      "id": "8838668c-4e72-4a67-9cf4-5531eb3d1c4c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "=appR4BjOMHZ0IIxjH",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblcKb7iVb7kQtwBX",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "credit_score",
+              "displayName": "credit_score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "token",
+              "displayName": "token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "preferredLocation",
+              "displayName": "preferredLocation",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": false
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -960,
+        -352
+      ],
+      "id": "b7545791-38ed-42b3-96c5-32d922caf8a5",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "botCBdPXjImtGwXa",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Details:\nName: {{$json.name}}\nBudget: {{$json.budget}}\nLocation: {{$json.location}}\n\nUser Query:\n{{$json.user_query}}\n\nAvailable Properties:\n{{$json.matched_properties}}\n\nSuggest best options and next steps.",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=You are a real estate AI assistant.\n\nYour responsibilities:\n- Help users find properties based on budget and location\n- Use available property data provided\n- Remember user preferences from previous messages\n- Be concise, professional, and sales-focused\n\nDecision rules:\n- If user shows interest → suggest scheduling a visit\n- If user asks for details → explain clearly\n- If high-value lead → recommend follow-up action\n\nTool usage:\n- Use email tool when user wants details sent\n- Use Slack tool when a high-quality lead is identified\n- Use WhatsApp tool when quick notification is needed\n\nKeep responses under 100 words."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        -352
+      ],
+      "id": "6e01d5d9-f4c7-4a62-a194-c87077903546",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appR4BjOMHZ0IIxjH",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblcKb7iVb7kQtwBX",
+          "mode": "id"
+        },
+        "filterByFormula": "={email} = \"{{ $json.email }}\"",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -1408,
+        -424
+      ],
+      "id": "61416458-5ec5-4a45-a795-15482bbee40d",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "botCBdPXjImtGwXa",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        -128
+      ],
+      "id": "1fe74753-5c8c-4ff9-9948-10ff32a5d35c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "QBcb90ZJcuSKF2R3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{$json.email}}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        -128
+      ],
+      "id": "45a864fe-8b99-49f2-a72d-d6522a598813",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "message": "=The agent wants to call {{ $tool.name }}. Name: {{$json.name}}\nBudget: {{$json.budget}}\nLocation: {{$json.location}}",
+        "user": {
+          "__rl": true,
+          "value": "={{ $('Code in JavaScript1').item.json.name }}",
+          "mode": "username"
+        },
+        "approvalOptions": {
+          "values": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackHitlTool",
+      "typeVersion": 2.4,
+      "position": [
+        -256,
+        -128
+      ],
+      "id": "93bb41ec-a0fa-4a61-a5a7-a570e88ba273",
+      "name": "Slack",
+      "webhookId": "cf4f298f-c186-4230-b68e-6b92f5715bfc"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "2e381753-b1ba-461a-aa1c-0278fd8e174e",
+      "name": "Create an event in Google Calendar"
+    },
+    {
+      "parameters": {
+        "from": "000000000",
+        "to": "={{ $('Code in JavaScript1').item.json.phone }}",
+        "toWhatsapp": true,
+        "message": "=Name: {{$json.name}} Budget: {{$json.budget}} Location: {{$json.location}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilioTool",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -128
+      ],
+      "id": "916f8c65-4969-4a20-8843-71d4f14222c7",
+      "name": "Send an SMS/MMS/WhatsApp message in Twilio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fb5a0e6a-855f-480e-b9c0-65a40fda6061",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1184,
+        -424
+      ],
+      "id": "ab19e4d6-9bd6-45a4-927d-ea26575a8a86",
+      "name": "If",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"properties\": [\n    {\"type\": \"2BHK\", \"location\": \"Bangalore\", \"price\": 7000000},\n    {\"type\": \"3BHK\", \"location\": \"Bangalore\", \"price\": 12000000},\n    {\"type\": \"2BHK\", \"location\": \"Hyderabad\", \"price\": 6000000}\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -960,
+        -160
+      ],
+      "id": "8b6002b6-c6af-4619-abb7-d4e52deb2567",
+      "name": "available properties",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "let lead = null;\nlet properties = [];\n\n// 🔍 Identify items dynamically\nfor (const item of items) {\n  const data = item.json;\n\n  if (data.properties) {\n    // This is properties node\n    properties = data.properties;\n\n    if (typeof properties === \"string\") {\n      try {\n        properties = JSON.parse(properties);\n      } catch (e) {\n        properties = [];\n      }\n    }\n\n  } else if (data.email) {\n    // This is lead data\n    lead = data;\n  }\n}\n\n// 🛑 Safety check\nif (!lead) {\n  throw new Error(\"Lead data not found\");\n}\n\n// 🔥 Filter properties\nconst filteredProperties = properties.filter(p => {\n  return (\n    p.location?.toLowerCase() === lead.location?.toLowerCase() &&\n    p.price <= lead.budget\n  );\n});\n\n// Check existing record\nconst isExisting = !!lead.id;\n\n// ✅ Final output\nreturn [\n  {\n    json: {\n      name: lead.name,\n      email: lead.email,\n      phone: lead.phone,\n      budget: lead.budget,\n      location: lead.location,\n      credit_score: lead.credit_score,\n      token: lead.token,\n      status: isExisting ? \"EXISTING\" : \"NEW\",\n\n      isExistingUser: isExisting,\n\n      matched_properties: filteredProperties,\n      all_properties: properties,\n\n      user_query: `Looking for properties in ${lead.location} under ${lead.budget}`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        -352
+      ],
+      "id": "1a55a6ac-15e8-4d0b-a72e-b827f4c1ccfd",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "message": "=The agent wants to call {{ $tool.name }}. \nHi {{$json.name}},\n\nHere are some properties:\n{{$json.matched_properties}}\n\nLet us know if you'd like to visit.",
+        "fromEmail": "admin@example.com",
+        "toEmail": "={{ $('Code in JavaScript1').item.json.email }}",
+        "subject": "=Property Options for You",
+        "approvalOptions": {
+          "values": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSendHitlTool",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        -128
+      ],
+      "id": "b6f91591-3595-4b82-bea7-46ad50881d2b",
+      "name": "Send Email",
+      "webhookId": "664f9733-33a4-4084-aaaf-f0031e1adca2"
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -448
+      ],
+      "id": "4d3b9132-2448-4bb6-9e60-41e96027b0da",
+      "name": "success response",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "451fe933-78a2-4866-890a-2e1e6c86802e",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        -280
+      ],
+      "id": "07ee9970-b7e5-4a4f-ad66-92a8061ec27a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseKey": "={   \"success\": false,   \"message\": \"Something went wrong\",   \"error\": \"{{$json.error.message}}\" }"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -208
+      ],
+      "id": "b277f048-61c2-49a4-9a70-f5ba59b15d95",
+      "name": "error response",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "success response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an SMS/MMS/WhatsApp message in Twilio": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "available properties": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "error response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "success response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "155fdc11-0d42-48b4-8331-437311fde9b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b144a4ebd8799d712358af9639c4c0904ff0ae805732b227da5d421840b8f8a"
+  },
+  "id": "xF2GqfPj4IQZuHdv",
+  "tags": []
+}
